@@ -1,0 +1,22 @@
+name: Numerical parity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements.txt .
+      - run: ruff check . && ruff format --check .
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: python -m pytest -q
+        env:
+          ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so
+      - run: python -m robotics_estimation
+      - run: python benchmark.py results --replay

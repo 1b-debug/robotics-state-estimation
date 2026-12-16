@@ -5,3 +5,6 @@ Frozen before benchmark execution. All coordinates in m, times in s, velocities 
 每个场景和种子均从同一观测流开始。记录有符号位置偏差、位置 RMSE、每维平均 NEES、拒绝数和每步耗时。主比较为质量退化时 QI 与 F 位置 RMSE 的种子内差。报告全部差值和种子配对 95% 百分位区间（种子 331，10,000 次），实际意义阈值 0.02 m。固定协议只跑一次，有缺陷时保留原始运行。NEES 接近 1 仅为诊断，连续时间步相关。滤波耗时含单步矩阵构造与更新，不含生成、评分、写盘。离线时长单计平滑开销。首个种子前整段预热；记录首次调用。CPU float64 单 BLAS 线程。仿真量只检验估计器，不推断实车跟踪收益。
 
 For comparisons on well-conditioned fixtures (condition below 10⁴), use absolute and relative tolerance 1e-10 in state and covariance units, allowing accumulated rounding in different factorizations. Central differences use 1e-5 steps and 1e-7 derivative tolerance. Near-singular cases require finite outputs and eigenvalues ≥ −1e-12, or an explicit singularity diagnostic. PF convergence uses mean error over 16 independent runs (<0.03 m against the scalar Gaussian posterior).
+
+
+Amendment after failed run 658d479: singular posterior covariance made NEES undefined. Report counts of samples with smallest eigenvalue ≤ 1e-12 separately and omit only their NEES, retaining all position errors. Repeat all trials with the original seeds and filters.

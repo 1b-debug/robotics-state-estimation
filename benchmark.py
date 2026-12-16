@@ -40,11 +40,17 @@ def generate(case: str, seed: int) -> list:
 
 def score(frames: list, states: list, covs: list, times: list, rejected: int) -> dict:
     errors = np.asarray(states) - np.array([row[-1] for row in frames])
-    nees = [d @ np.linalg.solve(P, d) / 2 for d, P in zip(errors, covs)]
+    # A collapsed particle cloud has no invertible covariance.
+    nees = [
+        d @ np.linalg.solve(P, d) / 2
+        for d, P in zip(errors, covs)
+        if np.linalg.eigvalsh(P)[0] > 1e-12
+    ]
     return dict(
         bias_m=float(errors[:, 0].mean()),
         rmse_m=float(np.sqrt(np.mean(errors[:, 0] ** 2))),
-        nees=float(np.mean(nees)),
+        nees=float(np.mean(nees)) if nees else None,
+        invalid_nees=len(errors) - len(nees),
         rejected=rejected,
         mean_us=float(np.mean(times)),
         p50_us=float(np.percentile(times, 50)),
@@ -120,8 +126,13 @@ def aggregate(rows: dict) -> dict:
             values = [r["methods"][method] for r in runs.values()]
             summary[case][method] = {
                 name: float(np.mean([v[name] for v in values]))
-                for name in ("bias_m", "rmse_m", "nees", "rejected", "mean_us", "fps")
+                for name in ("bias_m", "rmse_m", "rejected", "mean_us", "fps")
             }
+            valid = [v["nees"] for v in values if v["nees"] is not None]
+            summary[case][method]["nees"] = float(np.mean(valid)) if valid else None
+            summary[case][method]["invalid_nees"] = sum(
+                v["invalid_nees"] for v in values
+            )
             times = np.concatenate([v["times_us"] for v in values])
             summary[case][method].update(
                 p50_us=float(np.percentile(times, 50)),
