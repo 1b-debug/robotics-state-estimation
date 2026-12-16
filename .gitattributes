@@ -1,0 +1,4 @@
+* text=auto eol=lf
+results/*.json -text
+*.gz binary
+*.png binary

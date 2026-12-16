@@ -6,6 +6,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 from pathlib import Path
 import argparse
 import hashlib
+import gzip
 import json
 import platform
 import subprocess
@@ -158,9 +159,31 @@ def main() -> None:
     args = parser.parse_args()
     out = args.output
     if args.replay:
-        assert aggregate(json.loads((out / "rows.json").read_text())) == json.loads(
-            (out / "summary.json").read_text()
+        manifest = json.loads((out / "manifest.json").read_bytes())
+        archive = out / "rows.json.gz"
+        raw = (
+            gzip.decompress(archive.read_bytes())
+            if archive.is_file()
+            else (out / "rows.json").read_bytes()
         )
+        summary = (out / "summary.json").read_bytes()
+        for key, content in (("rows", raw), ("summary", summary)):
+            if hashlib.sha256(content).hexdigest() != manifest[key]:
+                raise ValueError(f"Digest mismatch: {key}")
+        rows = json.loads(raw)
+        for runs in rows.values():
+            for run in runs.values():
+                for values in run["methods"].values():
+                    delta = np.array(values["states"])[:, 0] - np.array(
+                        [f[-1][0] for f in run["frames"]]
+                    )
+                    np.testing.assert_allclose(
+                        np.sqrt(delta @ delta / len(delta)),
+                        values["rmse_m"],
+                        rtol=1e-10,
+                    )
+        if aggregate(rows) != json.loads(summary):
+            raise ValueError("Aggregates do not match")
         print("All aggregates match")
         return
     out.mkdir(parents=True, exist_ok=False)

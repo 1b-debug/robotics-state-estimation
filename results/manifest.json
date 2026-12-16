@@ -1,0 +1,23 @@
+{
+  "start": "2026-12-16T18:10:25.499751+00:00",
+  "commit": "fd980f60cdfb892ac1967c4a6d856e6b0ba8f3e2",
+  "diff": "",
+  "system": "Windows-10-10.0.26200-SP0",
+  "processor": "",
+  "python": "3.11.7 (tags/v3.11.7:fa7a6f2, Dec  4 2023, 19:24:49) [MSC v.1937 64 bit (AMD64)]",
+  "numpy": "2.2.6",
+  "threads": 1,
+  "protocol": "9f624eb4de89e22dea10fb36a3e3a53d7a873891e2aae4e65f15cde909554511",
+  "first_step_us": {
+    "F": 887.7,
+    "RTS": 180.642,
+    "Q": 453.0,
+    "I": 433.0,
+    "QI": 463.8,
+    "UKF": 940.7,
+    "PF": 839.0
+  },
+  "rows": "e1d01e135105e7236a254000d90fd92575b188c945f2db8f9359fa09e57c3703",
+  "summary": "9b6335ad029fd528e421b4f521089f8c30be4c52ebad81eec503c1e4a9077865",
+  "end": "2026-12-16T18:10:42.241996+00:00"
+}
