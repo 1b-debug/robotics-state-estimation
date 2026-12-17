@@ -20,3 +20,8 @@ jobs:
           ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so
       - run: python -m robotics_estimation
       - run: python benchmark.py results --replay
+      - run: python -m robotics_estimation --backend cpp
+        env:
+          ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so
+      - run: |
+          python -m robotics_estimation --variance -1 && exit 1 || test "$?" = 2

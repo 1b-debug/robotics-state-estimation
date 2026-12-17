@@ -15,7 +15,11 @@ python -m pip install -r requirements.txt .
 python -m robotics_estimation
 python benchmark.py results --replay
 python benchmark.py run-01
+python benchmark.py run-01 --replay
+python compare.py run-01
 ```
+
+The final command checks all 42 rows for bias, RMSE, NEES, invalid counts and rejections, plus paired statistics. Timing varies with system load and is excluded. Use the pinned Windows environment for strict replay. Floating-point differences on other platforms can change particle resampling. See [setup, failure analysis and integration](docs/reproduce.md).
 
 ## Paired results
 

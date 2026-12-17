@@ -15,7 +15,11 @@ python -m pip install -r requirements.txt .
 python -m robotics_estimation
 python benchmark.py results --replay
 python benchmark.py run-01
+python benchmark.py run-01 --replay
+python compare.py run-01
 ```
+
+最后一条命令逐项比对 42 组位置偏差、RMSE、NEES、无效计数、拒绝数及配对统计，跳过依赖硬件负载的耗时。为复现实验，请用锁定的 Windows 环境。其他平台的粒子重采样结果可能因舍入不同而改变，详见[安装、定位失败与跨库接口](docs/reproduce.md)。
 
 ## 配对结果
 
