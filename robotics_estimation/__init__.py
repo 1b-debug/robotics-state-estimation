@@ -119,6 +119,7 @@ def ekf_update(
     gate: float = np.inf,
 ) -> tuple:
     x, P = _state(x, P)
+    _gate(gate)
     if z is None:
         return x, P, None, False
     y = h(x)

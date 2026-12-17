@@ -4,6 +4,12 @@ import pytest
 import robotics_estimation as e
 
 
+@pytest.mark.parametrize("gate", [-1, np.nan])
+def test_ekf_missing_invalid_gate(gate):
+    with pytest.raises(ValueError):
+        e.ekf_update(np.zeros(1), np.eye(1), None, lambda x: x, np.eye(1), gate=gate)
+
+
 def close(a, b):
     np.testing.assert_allclose(a, b, rtol=1e-10, atol=1e-10)
 
