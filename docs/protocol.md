@@ -1,10 +1,10 @@
-# Synthetic experiment v1 · 仿真协议
+# 一维运动仿真协议 v1
 
-Frozen before benchmark execution. All coordinates in m, times in s, velocities in m/s. One-dimensional longitudinal motion with state [position, velocity]. Eight paired independent seeds 40–47, 100 updates each, initial truth [5,1], estimate [4,0], diagonal prior [1,1]. Independent zero-mean Gaussian acceleration SD 0.6 per interval, constant over each step. dt=0.1 except jitter sampled uniformly on [0.05,0.2]. Scalar position observation noise SD 0.4. Separate scenarios: clean; jitter; missing indices 30–49; contamination (indices 10,20,...90 add +8 m); nonlinear observation h(p)=p+0.04p²; reduced quality indices 30–59 (SD 0.8, quality 0). Other samples have quality 1. No tuning. Shared data per scenario and seed. Compare linear/linearized KF, symmetric sigma points and sampled bootstrap PF (2048 particles). Quality and innovation ablations use the linearized model. Gate at scalar NIS 9 for Gaussian methods, PF receives all available measurements. Offline RTS uses KF posterior history and never enters online paths. No learned parameters.
+以下设计在首次实验前冻结。以米、秒和米每秒为单位，状态为位置和速度。种子 40–47 各 100 步，初始真值 [5,1]，估计 [4,0]，先验协方差为单位阵。各步区间内加速度不变，独立采样自标准差 0.6 m/s² 的零均值高斯分布。步长 0.1 s，位置观测噪声标准差 0.4 m。六个场景分别为正常、步长在 [0.05,0.2] 均匀采样、索引 30–49 缺测、索引 10 至 90 每十步增加 8 m 异常量、非线性观测 h(p)=p+0.04p²、索引 30–59 质量下降（标准差 0.8 m，质量标记 0）。其余标记为 1。共享输入，不调参。比较 KF 或 EKF、对称采样点 UKF 和 2048 粒子的 PF。质量与新息消融采用线性或线性化模型。高斯方法的标量 NIS 门限为 9，PF 接收全部非缺失观测。离线 RTS 使用前向滤波历史。无学习参数。
 
 每个场景和种子均从同一观测流开始。记录有符号位置偏差、位置 RMSE、每维平均 NEES、拒绝数和每步耗时。主比较为质量退化时 QI 与 F 位置 RMSE 的种子内差。报告全部差值和种子配对 95% 百分位区间（种子 331，10,000 次），实际意义阈值 0.02 m。固定协议只跑一次，有缺陷时保留原始运行。NEES 接近 1 仅为诊断，连续时间步相关。滤波耗时含单步矩阵构造与更新，不含生成、评分、写盘。离线时长单计平滑开销。首个种子前整段预热；记录首次调用。CPU float64 单 BLAS 线程。仿真量只检验估计器，不推断实车跟踪收益。
 
-For comparisons on well-conditioned fixtures (condition below 10⁴), use absolute and relative tolerance 1e-10 in state and covariance units, allowing accumulated rounding in different factorizations. Central differences use 1e-5 steps and 1e-7 derivative tolerance. Near-singular cases require finite outputs and eigenvalues ≥ −1e-12, or an explicit singularity diagnostic. PF convergence uses mean error over 16 independent runs (<0.03 m against the scalar Gaussian posterior).
+条件数低于 10⁴ 的良态测试中，状态与协方差的绝对和相对容差均为 1e−10。中心差分步长 1e−5，导数容差 1e−7。近奇异情况应返回有限值且特征值 ≥ −1e−12，或明确报告奇异。粒子收敛以 16 次独立运行相对标量高斯后验的均值误差小于 0.03 m 为准。
 
 
-Amendment after failed run 658d479: singular posterior covariance made NEES undefined. Report counts of samples with smallest eigenvalue ≤ 1e-12 separately and omit only their NEES, retaining all position errors. Repeat all trials with the original seeds and filters.
+首次运行 658d479 失败后修订。后验协方差奇异时 NEES 无定义。单列最小特征值 ≤ 1e−12 的样本数，仅剔除对应 NEES，保留全部位置误差。所有试验用原种子和原滤波器重跑。

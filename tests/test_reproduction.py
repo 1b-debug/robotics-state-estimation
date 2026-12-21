@@ -1,4 +1,5 @@
 import copy
+import os
 import json
 from pathlib import Path
 import subprocess
@@ -14,10 +15,12 @@ def test_invalid_variance(variance):
     process = subprocess.run(
         [sys.executable, "-m", "robotics_estimation", "--variance", variance],
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         capture_output=True,
     )
     assert process.returncode == 2
-    assert "finite and positive" in process.stderr
+    assert "有限正数" in process.stderr
 
 
 def test_reproduction_detects_regression():

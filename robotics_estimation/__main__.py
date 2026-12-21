@@ -10,7 +10,7 @@ def main() -> None:
     parser.add_argument("--backend", choices=["numpy", "cpp"], default="numpy")
     a = parser.parse_args()
     if not math.isfinite(a.variance) or a.variance <= 0:
-        parser.error("variance must be finite and positive")
+        parser.error("方差必须为有限正数")
     x, p = predict(
         [0.0, 1.0],
         [[1.0, 0.0], [0.0, 1.0]],
