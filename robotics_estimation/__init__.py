@@ -12,9 +12,7 @@ __version__ = "0.1.0"
 def _array(a: object, shape: tuple | None = None) -> ndarray:
     a = np.asarray(a, dtype=np.float64, order="C")
     if not a.size or not np.isfinite(a).all() or (shape and a.shape != shape):
-        raise ValueError(
-            f"Expected finite nonempty array of shape {shape}, got {a.shape}"
-        )
+        raise ValueError(f"需要形状为 {shape} 的有限非空数组，收到 {a.shape}")
     return a
 
 
@@ -24,20 +22,20 @@ def _cov(p: ndarray, n: int) -> ndarray:
         not np.allclose(p, p.T, atol=1e-12, rtol=1e-10)
         or np.linalg.eigvalsh(p)[0] < -1e-12
     ):
-        raise ValueError("Covariance must be symmetric positive semidefinite")
+        raise ValueError("协方差必须对称半正定")
     return (p + p.T) / 2
 
 
 def _state(x: ndarray, p: ndarray) -> tuple:
     x = _array(x)
     if x.ndim != 1:
-        raise ValueError("State must be a vector")
+        raise ValueError("状态必须为向量")
     return x, _cov(p, len(x))
 
 
 def _gate(gate: float) -> None:
     if not gate >= 0:
-        raise ValueError("Gate must be nonnegative")
+        raise ValueError("门限不能为负")
 
 
 def predict(
@@ -48,7 +46,7 @@ def predict(
     if backend == "cpp":
         return native(x, P, F, Q)[:2]
     if backend != "numpy":
-        raise ValueError("Unknown backend")
+        raise ValueError("未知后端")
     return _state(F @ x, F @ P @ F.T + Q)
 
 
@@ -67,19 +65,19 @@ def update(
         return x, P, None, False
     z = _array(z)
     if z.ndim != 1:
-        raise ValueError("Observation must be a vector")
+        raise ValueError("观测必须为向量")
     H, R = _array(H, (len(z), len(x))), _cov(R, len(z))
     if backend == "cpp":
         return native(x, P, z, H, R, gate=gate)
     if backend != "numpy":
-        raise ValueError("Unknown backend")
+        raise ValueError("未知后端")
     residual = z - H @ x
     cross = P @ H.T
     S = H @ cross + R
     np.linalg.cholesky(S)
     nis = float(residual @ np.linalg.solve(S, residual))
     if not np.isfinite(nis):
-        raise ValueError("Non-finite NIS")
+        raise ValueError("NIS 不是有限值")
     if nis > gate:
         return x, P, nis, False
     gain = np.linalg.solve(S, cross.T).T
@@ -172,7 +170,7 @@ def ukf_update(
     np.linalg.cholesky(S)
     nis = float(d @ np.linalg.solve(S, d))
     if not np.isfinite(nis):
-        raise ValueError("Non-finite NIS")
+        raise ValueError("NIS 不是有限值")
     if nis > gate:
         return x, P, nis, False
     K = np.linalg.solve(S, cross.T).T
@@ -195,7 +193,7 @@ def particle_update(
         or not weights.sum() > 0
         or not 0 <= threshold <= 1
     ):
-        raise ValueError("Invalid particle cloud or threshold")
+        raise ValueError("粒子云或阈值无效")
     with np.errstate(divide="ignore"):
         logw = np.log(weights) + _array(log_likelihood, (n,))
     w = np.exp(logw - logw.max())
@@ -215,9 +213,7 @@ def smooth(
     """Offline RTS. Index k in transitions/process maps k to k+1."""
     states, covs = _array(states).copy(), _array(covs).copy()
     if not len(states) == len(covs) == len(transitions) + 1 == len(process) + 1:
-        raise ValueError(
-            "Expected T states and T-1 transitions and process covariances"
-        )
+        raise ValueError("需要 T 个状态及 T-1 个转移矩阵和过程协方差")
     _state(states[-1], covs[-1])
     for k in reversed(range(len(states) - 1)):
         prior, V = predict(states[k], covs[k], transitions[k], process[k])
@@ -234,13 +230,13 @@ class AdaptiveNoise:
 
     def __init__(self, mode: str = "QI", window: int = 8):
         if mode not in {"F", "Q", "I", "QI"} or window < 1:
-            raise ValueError("Unknown mode or invalid window")
+            raise ValueError("未知模式或窗口无效")
         self.mode = mode
         self.history = deque(maxlen=window)
 
     def scale(self, quality: float | None) -> float:
         if quality is not None and not 0 <= quality <= 1:
-            raise ValueError("Quality outside [0,1]")
+            raise ValueError("质量超出 [0,1]")
         q = 1 if quality is None or "Q" not in self.mode else 1 + 3 * (1 - quality) ** 2
         i = (
             1
@@ -253,5 +249,5 @@ class AdaptiveNoise:
         if nis is None:
             return
         if dof < 1 or nis < 0 or not np.isfinite(nis):
-            raise ValueError("Invalid innovation")
+            raise ValueError("新息无效")
         self.history.append(min(nis / dof, 6))

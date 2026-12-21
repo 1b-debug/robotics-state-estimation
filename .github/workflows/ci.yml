@@ -1,4 +1,4 @@
-name: Numerical parity
+name: 数值一致性
 on: [push, pull_request]
 permissions:
   contents: read
@@ -20,6 +20,9 @@ jobs:
           ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so
       - run: python -m robotics_estimation
       - run: python benchmark.py results --replay
+      - run: python audit.py
+        env:
+          ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so
       - run: python -m robotics_estimation --backend cpp
         env:
           ROBOTICS_ESTIMATION_LIB: ${{ github.workspace }}/build/estimation.so

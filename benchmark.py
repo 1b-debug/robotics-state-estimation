@@ -169,7 +169,7 @@ def main() -> None:
         summary = (out / "summary.json").read_bytes()
         for key, content in (("rows", raw), ("summary", summary)):
             if hashlib.sha256(content).hexdigest() != manifest[key]:
-                raise ValueError(f"Digest mismatch: {key}")
+                raise ValueError(f"摘要不匹配: {key}")
         rows = json.loads(raw)
         for runs in rows.values():
             for run in runs.values():
@@ -183,8 +183,8 @@ def main() -> None:
                         rtol=1e-10,
                     )
         if aggregate(rows) != json.loads(summary):
-            raise ValueError("Aggregates do not match")
-        print("All aggregates match")
+            raise ValueError("汇总不一致")
+        print("全部汇总一致")
         return
     out.mkdir(parents=True, exist_ok=False)
 
