@@ -6,7 +6,7 @@ import numpy as np
 from numpy import ndarray
 from .native import native
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def _array(a: object, shape: tuple | None = None) -> ndarray:
@@ -137,9 +137,14 @@ def _transform(
     w = np.full(2 * n + 1, 0.5 / (n + 1))
     w[0] *= 2
     mapped = _array([f(point) for point in points])
+    if mapped.ndim != 2:
+        raise ValueError("变换必须返回一维向量")
     mean = w @ mapped
     for i in angles:
-        mean[i] = np.arctan2(w @ np.sin(mapped[:, i]), w @ np.cos(mapped[:, i]))
+        s, c = w @ np.sin(mapped[:, i]), w @ np.cos(mapped[:, i])
+        if np.hypot(s, c) < 1e-12:
+            raise ValueError("圆均值未定义")
+        mean[i] = np.arctan2(s, c)
     diff = _wrap(mapped - mean, angles)
     return (
         mean,
@@ -148,8 +153,13 @@ def _transform(
     )
 
 
-def ukf_predict(x: ndarray, P: ndarray, f: Callable, Q: ndarray) -> tuple:
-    return _state(*_transform(x, P, f, Q)[:2])
+def ukf_predict(
+    x: ndarray, P: ndarray, f: Callable, Q: ndarray, *, state_angles: tuple = ()
+) -> tuple:
+    mean, covariance, _ = _transform(x, P, f, Q, state_angles)
+    if mean.shape != np.shape(x):
+        raise ValueError("运动模型不能改变状态维度")
+    return _state(mean, covariance)
 
 
 def ukf_update(
@@ -190,7 +200,7 @@ def particle_update(
     if (
         points.ndim != 2
         or min(weights) < 0
-        or not weights.sum() > 0
+        or not np.any(weights > 0)
         or not 0 <= threshold <= 1
     ):
         raise ValueError("粒子云或阈值无效")

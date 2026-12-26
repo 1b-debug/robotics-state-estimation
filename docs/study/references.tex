@@ -1,0 +1,24 @@
+\kicker{复核 \quad / \quad 统计、适用范围与来源}
+\headline{如何复算，结论能用到哪里？}
+\subsection*{主估计量与判据}
+每个种子先计算 32 种条件的二维位置轨迹 RMSE 配对差均值，再对 32 个种子等权平均。每次有放回抽取 32 个整种子，随机数种子 99031，共 20000 次，取 2.5\% 与 97.5\% 线性分位数。区间上限小于零且点估计不大于 $-10$ mm 时达到预定实用判据。结果符合该判据，但区间仍包含小于 10 mm 的改善。主比较未发生数值失败。
+
+早期平面队列在进程中断和数据库锁冲突后按规则停止。原 3581 条提交保留作开发记录。重新登记后仅采用种子 8201 至 8232 作平面检验，未改变方法、样本量或阈值。附页中的标量与测距结果仍来自首版独立任务。三次失败只影响固定增益消融，主对照和其余统计经复算一致。
+
+\subsection*{复跑与局限}
+在研究仓库根目录使用 Python 3.11 和 NumPy 2.2.6。第一条命令重算区间，第二条从模拟器独立运行全部方法。原始参数见 \texttt{results/planar/plan.json}。
+\begin{quote}\small\ttfamily
+python -m analysis.reproduce results/planar/pairs.csv\\
+python -m analysis.full my-run
+\end{quote}
+仿真中地标已知，单条仅五秒。对新地图、偏置噪声或实机时钟不同步的结论仍需独立数据。本文适合作为可复现实验报告。回溯和再校准已有文献基础，当前证据不足以主张算法首创或普遍精度优势。
+
+\subsection*{参考文献与数据}
+{\small\setlength{\parskip}{.35em}\raggedright
+[1] Bell, B. M., Cathey, F. W. (1993). \href{https://doi.org/10.1109/9.250476}{The iterated Kalman filter update as a Gauss-Newton method}.\par
+[2] Särkkä, S., Svensson, L. (2023). \href{https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf}{Bayesian Filtering and Smoothing}, 2nd ed., §7.4.\par
+[3] Skoglund, M. A., Hendeby, G., Axehill, D. (2015). \href{https://c4i.gmu.edu/~pcosta/F15/data/fileserver/file/472081/filename/Paper_1570113717.pdf}{Extended Kalman Filter Modifications Based on an Optimization View Point}.\par
+[4] Raitoharju, M., Svensson, L., García-Fernández, Á. F., Piché, R. (2018). \href{https://arxiv.org/abs/1704.01113v2}{Damped Posterior Linearization Filter}, arXiv:1704.01113v2.\par
+[5] Jiang, S., Shi, J., Moura, S. (2026). \href{https://doi.org/10.1016/j.automatica.2026.113295}{Mitigating Overconfidence in Nonlinear Kalman Filters via Covariance Recalibration}.\par
+[6] Arasaratnam, I., Haykin, S. (2009). \href{https://doi.org/10.1109/TAC.2009.2019800}{Cubature Kalman Filters}.\par
+[7] Domínguez-Bolaño, T., et al. (2025). \href{https://doi.org/10.5281/zenodo.15857197}{RoboLoc-G: Multisensor Localization Dataset from a Robotic Gantry System}. Zenodo, CC BY 4.0.\par}

@@ -1,0 +1,215 @@
+{
+  "id": "P1-formal02",
+  "utc": "2026-12-26T02:24:13.170205+00:00",
+  "base_commit": "ef49a9a60ae1ba4e88504f8e88e380fcc0f7e8bc",
+  "environment": {
+    "sources": {
+      "pyproject.toml": "3416825282df41e067c0cb92a8d9df94b3e3b74ec993984acd6a9dc80d417515",
+      "experiments/arctan.py": "fcba886c656c501e7db52032ad15c71b3a7c3f220cfa06b4d970386b454a3d15",
+      "experiments/bearings.py": "0a06044990da67517d1a20868845ba02a2cd3829f144ea5d1f727f9747713bed",
+      "experiments/checkpoint.py": "0b18f90d9010cc21d6ec16c82cdde2704cf771dc881361c10b6343f7bf923ac2",
+      "experiments/endpoint.py": "b20699250fbecdf91d7188c0c4843f5009a480e1f3ce7be69ebea06b94efde74",
+      "experiments/factorial.py": "16e90e39417a62d1d2aece45d3b0fa217af41e539e7dd7b463665b97aa5fa7b4",
+      "experiments/line_search.py": "3f959b8a6332a3d4304c6b954c0af0ccc64b5aee714c37876abd699e266cc119",
+      "experiments/pilot.py": "d63ac9370c9a4d9b9eff52c6c88a92112df843e0190fcac87e0adb32a276c031",
+      "experiments/planar.py": "355e25eb1f4c59ef93ba5904402544fce90486a0abbbc08c6bbf12da69fb3291",
+      "experiments/ranging.py": "cbb47392e6ef667b22177fe6ab5510650b526ecfc3697c13524d84b0dc0cd163",
+      "experiments/recalibration.py": "31775016bb787fe802fb21614f76eba14cc4a991298a91a18438418c757c5b8f",
+      "experiments/resume_demo.py": "1e2f6a7ab27935ca745f7ef85080cb1554d467ecffc78b8cb01b41e3f4702d80",
+      "experiments/roboloc.py": "16bf9ab51853977877f886adb40ed051b205364d60e84817c78583b42c4ac97d",
+      "experiments/study.py": "b1a09bd31e6384cb92f060356a33f2b8388c02a6cab23d87973a7c9750733ccd",
+      "robotics_estimation/__init__.py": "7f18a017f763efbbfc905661ce741744dc2d065c4dabc6df089cc1901de8c52f",
+      "robotics_estimation/__main__.py": "19e23f16640445c2ba1e371a1fe5e5c766cea094b88502bfd98aebb790b37893",
+      "robotics_estimation/cubature.py": "d13b0005066b2e82672b531aac499f24437fd6228ce431a582dcfbad4093b88b",
+      "robotics_estimation/descent.py": "b0760c224df163226c1414d1b09c1b9c36f94d11480aee0abd3ea56c9d661f01",
+      "robotics_estimation/iterated.py": "4273e7529c3ab134ac718cce2b6aff0ba045071f4905127ef1201e0cfccb3506",
+      "robotics_estimation/native.py": "fd6652bd9b1ca75e949644ab2dc8a4cb2dcfa7b780129eb2d2a6dae91d79266c",
+      "robotics_estimation/planar.py": "09f46510de7521394c5ce1d1d32438279948d2f7da57675744cd14d05fa6291c"
+    },
+    "python": "3.11.7 (tags/v3.11.7:fa7a6f2, Dec  4 2023, 19:24:49) [MSC v.1937 64 bit (AMD64)]",
+    "numpy": "2.2.6",
+    "machine": "Windows-10-10.0.26200-SP0",
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    }
+  },
+  "hardware": "Windows x64 i7-14650HX CPU single-thread, no GPU",
+  "lock": {
+    "numpy": "2.2.6",
+    "python": "3.11.7",
+    "requirements_sha256": "8b4c197440cbab8433ffdea6e0965133d20d9049323c20f88220d0c01c038fef"
+  },
+  "datasets": {
+    "GROUND_TRUTH.zip": "d020ecff8776b7fa19c26b45bcef2752c88b6dc13078c0add65ed95174144ba2",
+    "SENSORS_MEASUREMENTS_CSV.zip": "c2a2db71091cce0192c97d38a7b9967b43bde6306c56521a56b59716a1c62c93"
+  },
+  "weights": null,
+  "angles": "radians",
+  "methods": [
+    "ekf",
+    "fixed2",
+    "fixed3",
+    "fixed4",
+    "endpoint1",
+    "endpoint3",
+    "search",
+    "scaled",
+    "retain",
+    "recal",
+    "ukf",
+    "ckf",
+    "sqrt",
+    "pf"
+  ],
+  "held": [
+    "zigzag3",
+    "zigzag4",
+    "random1",
+    "random2"
+  ],
+  "seeds": [
+    8201,
+    8202,
+    8203,
+    8204,
+    8205,
+    8206,
+    8207,
+    8208,
+    8209,
+    8210,
+    8211,
+    8212,
+    8213,
+    8214,
+    8215,
+    8216,
+    8217,
+    8218,
+    8219,
+    8220,
+    8221,
+    8222,
+    8223,
+    8224,
+    8225,
+    8226,
+    8227,
+    8228,
+    8229,
+    8230,
+    8231,
+    8232
+  ],
+  "frames": 50,
+  "factors": {
+    "platform": [
+      "diff",
+      "car"
+    ],
+    "hard": [
+      false,
+      true
+    ],
+    "repeated": [
+      false,
+      true
+    ],
+    "turn": [
+      0.25,
+      1.0
+    ],
+    "noise_scale": [
+      1.0,
+      2.0
+    ]
+  },
+  "development_excluded": [
+    51,
+    52,
+    53,
+    61,
+    62,
+    63,
+    "4100..4199",
+    "still",
+    "circle",
+    "zigzag1",
+    "zigzag2",
+    "7201..7232"
+  ],
+  "question": "受限四次模型调用时，局部后验尺度停止的回溯能否降低平均位置误差？额外收益是否依赖初值与测量几何？",
+  "primary": "scaled 减 ekf，二维欧氏位置轨迹 RMSE（米），越低越好。每种子先等权平均 32 个场景，再对 32 个独立种子等权平均。含首次修正和缺测，无预热剔除。",
+  "pairs": [
+    "seed",
+    "platform",
+    "hard",
+    "repeated",
+    "turn",
+    "noise_scale",
+    "input fingerprint"
+  ],
+  "design": "转弯输入 0.25/1，初始协方差宽窄，地标重复或轮换，观测标准差 1/2 倍，两种运动对象。按种子和条件确定性随机化方法顺序。等上限不等耗时。",
+  "sample_size": "开发配对标准差 0.01556 m，实际意义门槛 0.010 m，双侧 5% 与 80% 正态近似需要约 19 个种子。仅三枚开发种子有估算误差，扩为 32。固定样本不按结果提前结束。",
+  "inference": {
+    "rng": 99031,
+    "replicates": 20000,
+    "interval": "按整种子重采样配对均值差，百分位双侧 95%，线性分位数。区间上限 < 0 支持降低，且均值 ≤ −0.010 m 才称有实际意义。若主对照任何轨迹数值失败，保留全部分母，不作优越声明。另报配对中位数与最坏分层。",
+    "secondary": "其余对照及分层均探索性，不进行多重确认性推断。按相同种子聚合。固定两步、四步分别作近成本与同上限参照。报告实际时间分布，平均耗时差超 10% 不宣称等时。"
+  },
+  "ablation": [
+    "endpoint1-ekf",
+    "endpoint3-fixed3",
+    "search-endpoint3",
+    "scaled-search",
+    "scaled-fixed2",
+    "scaled-fixed4",
+    "retain-endpoint1",
+    "recal-retain",
+    "sqrt-ckf"
+  ],
+  "params": {
+    "dt_s": 0.1,
+    "missing_frames": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "max_calls_search": 4,
+    "scaled_tol": 0.05,
+    "particles": 1024,
+    "resample_ess_fraction": 0.5
+  },
+  "metrics": "逐轨迹 XY 偏差、航向短弧 RMSE(rad)、位置 RMSE/P95/最大值(m)、NIS/NEES 分布与均值、有效覆盖率、无效协方差、ESS、调用数、每步时间中位数与 P95/P99(µs)、批峰值、停止原因。PF 不计算观测 NIS。无效项报告分母。",
+  "coverage": "全状态 NEES 三自由度 95% 椭球阈值 7.81473，平面 NIS 二自由度 5.99146，测距一自由度 3.84146。描述性，不假设相邻帧独立。",
+  "divergence": "非有限、矩阵求解异常、轨迹丢失计失败，位置误差连续五帧 > 5 m 另计发散。失败不删分母，主比较失败另列，不以部分帧替代整条。发散保留实际数值。工程条件为完成全部任务登记，无漏计、无隐式修复、可复算且测试通过。假设否定允许。",
+  "scalar": "同一批 32 种子独立子流 441，每种子 64 个先验和噪声样本，共享于三种权重。h=(1-w)x+w atan(x)，w=0/0.5/1，先验 N(2.75,1)，噪声标准差 0.01。COMMON 十法，按种子和权重报告 RMSE、偏差、超差与失败。",
+  "real": "四条保留轨迹每条十种 COMMON 方法，仅 UWB。整条按原时钟线性插值，不外推，范围外另计。所有原始观测均入滤波，先验取五锚点中心和零速度，严禁真值初始化或偏置拟合。位置标准差 2 m，速度 0.5 m/s，过程谱密度 0.5，测距标准差 0.2 m。各轨迹三维 RMSE、XY/Z、覆盖与失败独立报告。0.25 s 最大插值间隔敏感性。按锯齿同族和随机新族分列，不作独立帧推断。",
+  "budget": {
+    "max_methods": 14,
+    "tuning_per_method": 0,
+    "block_seconds": 180,
+    "cpu_hours": 1.5,
+    "gpu_hours": 0,
+    "disk_gib": 4,
+    "workers": 1,
+    "retries_per_block": 0,
+    "max_infrastructure_failures": 1,
+    "algorithm_failures_limit": 14336,
+    "wall_seconds": 5400,
+    "memory_mib": 1024
+  },
+  "stopping": "32 个全新种子，每种子 448 条，共 14336 条。单进程，批次终止前禁止查询其数据库。基础设施失效一次即停，无重试。资源超限、人工暂停或输入变化即停。",
+  "supersedes": {
+    "plan": "305d546d289a0c7987dba2adf2518cbd18ce8fbd929ede8cdd177f35d27eb0c0",
+    "scope": "仅平面仿真。原标量和 UWB 保留独立原编号与例外，不重跑，不参与新主检验。",
+    "prior": "两次基础设施故障。旧平面批次 3581/14336 已提交，仅供开发，不合并。",
+    "charged_wall_s": 541.2326246000019,
+    "partial_sha256": "4cc4d51ea4bc3ffe119ae55b0fde8508ce086054c5dd4a4703a64bd3decd054f"
+  }
+}

@@ -1,0 +1,68 @@
+\makeatletter\let\readtable\@@input\makeatother
+\kicker{01 \quad 数学算例 \quad / \quad 标量观测}
+\headline{多做几次线性化，误差会更小吗？}
+\lead{在纯反正切观测下，固定四步的平均 RMSE 达到 8.23，回溯将它压到 0.27。即便如此，最坏样本的误差仍超过 10。}
+
+\subsection*{改变观测曲率，保持同一组真值和扰动}
+从先验 $X\sim\mathcal N(2.75,1)$ 取样，生成
+$z=(1-w)X+w\arctan X+\epsilon$，其中 $\epsilon\sim\mathcal N(0,0.01^2)$。
+种子 7201 至 7232 各取 64 个样本，使用子流 441。三档权重和十种算法共用样本，61\,440 次更新均有数值结果。在每个种子内求均方根误差，再等权平均。
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{平均 RMSE}&\multicolumn{2}{c}{$w=1$ 的尾部与偏差}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+方法 & $w=0$ & $w=0.5$ & $w=1$ & 平均偏差 & 最大绝对误差\\
+\midrule
+\readtable scalar.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{表 A　偏差为估计减真值。线性极限下五种算法得到相同结果。数字保留五位小数，显示值相同不构成等效检验。}
+
+\subsection*{为什么全步会恶化}
+在 $w=1$ 时，斜率 $h'(x)=1/(1+x^2)$ 在尾部趋近于零。若把局部直线延长到远离展开点的位置，修正方向可能合理，位移却过大。回溯用实际观测函数检查候选点，限制单次跨越。它只保证接受的点降低当前代价，不能保证逼近真值。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\lab/\val/\size/\col in {0/先验/4.9005/3.43/quiet,5.35/全步/9.3601/6.55/rust,10.7/半步/0.8574/0.60/teal}{
+\fill[quiet!10] (\x,0) rectangle ++(4.6,0.22);
+\fill[\col] (\x,0) rectangle ++({\size*.67},.22);
+\node[anchor=west,text=\col] at (\x,.61) {\lab\quad \val};
+}
+\end{tikzpicture}
+\end{center}
+\captionline{图 A　负平方观测的开发算例。横条按同一比例表示目标函数值，越短越好。}
+
+\href{https://c4i.gmu.edu/~pcosta/F15/data/fileserver/file/472081/filename/Paper_1570113717.pdf}{Skoglund 等（2015，IV.A）}的负平方例中，$h(x)=-x^2$，先验均值 0.1、方差 1，观测 $-1$、方差 0.1。半步目标复算为 0.857358，原文给出 0.860。将观测方差降到 0.01 时，全步位置复算为 4.06，原文为 4.01。两项均超出预先约定容差，保留差异。
+\clearpage
+\kicker{02 \quad 外部检验 \quad / \quad RoboLoc-G}
+\headline{真实测距中，三条可用留出均由 EKF 领先}
+\lead{归一化回溯的三维 RMSE 比 EKF 高 3.1 至 58.8 毫米。把均方误差按坐标拆开，三次增加中各有约 92\% 来自高度方向。}
+
+\subsection*{按整条序列留出，保留参考冲突}
+使用龙门机构上 UWB 标签的实测距离和标签参考位置。开发组为 still、circle、zigzag1、zigzag2。预定留出四条，三条按原规则完成。zigzag3 的第 2、3 行参考时间相同，位置相差约 142 毫米，原试验在估计前失败。补充试验 E01 从第 4 行开始建立参考支持区间，测距输入完整保留。E01 不计入正式成功数。
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+序列 & 匹配/原始 & EKF & 固定两步 & 归一化回溯 & 高度占比\\
+\midrule
+\readtable ranging.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\captionline{表 B　三维 RMSE，单位为米。高度占比为探索性分解。分隔线下方是补充诊断。每条轨迹比较十种方法，表中列出三种。}
+
+\subsection*{误差来自哪里}
+设 $\Delta$ 表示归一化回溯减 EKF，$e$ 是同一批匹配时刻的位置误差。高度占比为
+\[
+q_z=\frac{\Delta\operatorname{mean}(e_z^2)}
+{\Delta\operatorname{mean}(e_x^2+e_y^2+e_z^2)}.
+\]
+以 random1 为例，水平 RMSE 从 0.206 m 增至 0.216 m，竖直从 0.385 m 增至 0.446 m。若仅保留参考插值间隔不超过 0.25 s 的时刻，少 5 条，三维 RMSE 分别为 0.43185 和 0.49222 m，排序保持。分解能定位增量，无法单独识别锚点几何、测距偏置或运动模型的因果作用。
+
+\subsection*{计量与适用范围}
+按原坐标系把厘米锚点和毫米测距、参考坐标换为米。保留原时钟，仅在参考支持区间内线性插值，无外推、平移拟合或时间偏移优化。三维匀速模型从五锚点中心及零速开始，各轴位置和速度标准差分别为 2 m、0.5 m/s。白加速度谱密度 $0.5\ \mathrm{m^2/s^3}$，距离标准差 0.2 m。整条轨迹才是比较单位。三条轨迹不足以支持对所有场景的优越性结论。
+\captionline{数据来自 Domínguez-Bolaño 等，\href{https://doi.org/10.5281/zenodo.15857197}{RoboLoc-G}（2025），\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}。本研究对原始数据作单位换算、插值和滤波汇总。}

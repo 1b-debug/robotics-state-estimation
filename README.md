@@ -1,4 +1,22 @@
-# 观测退化时，怎样调整滤波器的信任程度？
+# 机器人状态估计与非线性定位
+
+[研究稿 PDF](docs/study/study.pdf) · [研究结果与适用范围](docs/study/study.md) · [LaTeX 源码](docs/study/study.tex)
+
+迭代值不值得，取决于初始误差和地标几何。在 32 个独立仿真种子、每种子 32 组条件下，归一化回溯把平均位置 RMSE 从 **131.39 mm 降至 113.30 mm**。相对普通 EKF，平均降低 18.09 mm，95% 配对区间为降低 8.69 至 29.48 mm，平均单步耗时增加约 81%。固定四步达到 113.36 mm，两者的均值很接近。
+
+平均值掩盖了重要差异。宽先验且近点重复时，平均降低 67.45 mm。窄先验且地标轮换时，回溯反而增加 0.11 mm。三个可用的真实 UWB 留出序列上，普通 EKF 的三维误差均最低。第四条参考时间冲突，单列补充结果。
+
+[最小示例与模型](docs/planar.md) · [非线性接口](docs/nonlinear.md) · [完整复跑](docs/planar-study.md) · [配对数据](results/planar/pairs.csv) · [分层统计](results/planar/report.json) · [标量与 UWB](docs/secondary.md) · [数值复现差异](docs/replication.md)
+
+在仓库根目录使用 Python 3.11 运行。第一条示例演示接口，最后一条命令重算主结果。
+
+```sh
+python -m pip install numpy==2.2.6 .
+python -I examples/localize.py
+python -m analysis.reproduce results/planar/pairs.csv
+```
+
+## 首期研究 · 观测退化时，怎样调整滤波器的信任程度？
 
 [版本记录与附件校验](CHANGELOG.md)
 
